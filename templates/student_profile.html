@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Profile | GMU Smart Campus</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #F7F5F2;
+            color: #321013;
+        }
+
+        header {
+            background: #581B1D;
+            color: white;
+            padding: 22px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h1 {
+            font-size: 23px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            background: #763033;
+            padding: 10px 18px;
+            border-radius: 8px;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            font-size: 27px;
+            margin-bottom: 7px;
+        }
+
+        .details, .results {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px #0000000c;
+            margin-bottom: 25px;
+        }
+
+        .details h3, .results h3 {
+            color: #581B1D;
+            margin-bottom: 20px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 20px;
+        }
+
+        .detail {
+            background: #F7F5F2;
+            padding: 15px;
+            border-radius: 9px;
+        }
+
+        .detail small {
+            color: #777;
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        .detail strong {
+            font-size: 16px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 23px;
+            border-radius: 13px;
+            border-left: 5px solid #DFAF4A;
+            box-shadow: 0 4px 15px #0000000c;
+        }
+
+        .summary-card p {
+            color: #777;
+            margin-bottom: 10px;
+        }
+
+        .summary-card h2 {
+            color: #581B1D;
+            font-size: 27px;
+        }
+
+        .results {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th {
+            background: #581B1D;
+            color: white;
+            padding: 14px;
+            text-align: left;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #FBF7F0;
+        }
+
+        .empty {
+            padding: 25px;
+            text-align: center;
+            color: #777;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+            margin-top: 30px;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 18px;
+            }
+
+            .welcome h2 {
+                font-size: 22px;
+            }
+
+            .details, .results {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>GMU Smart Campus</h1>
+    <a href="/dashboard">Back to Dashboard</a>
+</header>
+
+<div class="container">
+
+    <div class="welcome">
+        <h2>Student Profile</h2>
+        <p>Personal information and academic performance</p>
+    </div>
+
+    {% if student %}
+
+    <section class="details">
+        <h3>Personal & Academic Details</h3>
+
+        <div class="details-grid">
+
+            <div class="detail">
+                <small>Student Name</small>
+                <strong>{{ student.name }}</strong>
+            </div>
+
+            <div class="detail">
+                <small>Register Number</small>
+                <strong>{{ student.register_number }}</strong>
+            </div>
+
+            <div class="detail">
+                <small>University</small>
+                <strong>GM University, Davangere</strong>
+            </div>
+
+            <div class="detail">
+                <small>Department</small>
+                <strong>{{ student.department or "Not specified" }}</strong>
+            </div>
+
+            <div class="detail">
+                <small>Programme</small>
+                <strong>B.Tech</strong>
+            </div>
+
+            <div class="detail">
+                <small>Academic Year</small>
+                <strong>2026–27</strong>
+            </div>
+
+            <div class="detail">
+                <small>Semester</small>
+                <strong>{{ student.semester }}</strong>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="summary">
+
+        <div class="summary-card">
+            <p>Total Marks Obtained</p>
+            <h2>{{ "%.1f"|format(total_obtained) }}</h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Overall Percentage</p>
+            <h2>{{ "%.1f"|format(percentage) }}%</h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Subjects Recorded</p>
+            <h2>{{ marks|length }}</h2>
+        </div>
+
+    </section>
+
+    <section class="results">
+        <h3>Academic Performance – Subject-wise Results</h3>
+
+        {% if marks %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Internal Marks</th>
+                    <th>External Marks</th>
+                    <th>Total Marks</th>
+                    <th>Maximum Marks</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for mark in marks %}
+                <tr>
+                    <td>{{ mark.subject }}</td>
+                    <td>{{ mark.internal_marks }}</td>
+                    <td>{{ mark.external_marks }}</td>
+                    <td>{{ "%.1f"|format(mark.internal_marks + mark.external_marks) }}</td>
+                    <td>{{ mark.maximum_marks }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+        <div class="empty">
+            No academic records available for this student yet.
+        </div>
+        {% endif %}
+    </section>
+
+    {% else %}
+
+    <section class="details">
+        <div class="empty">
+            No student records found. Please add a student first.
+        </div>
+    </section>
+
+    {% endif %}
+
+</div>
+
+<footer>
+    GM University, Davangere · Smart Campus Prototype
+</footer>
+
+</body>
+</html>

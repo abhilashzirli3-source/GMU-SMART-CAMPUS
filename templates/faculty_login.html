@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GMU Faculty Login</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #321013;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .login {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            width: 320px;
+        }
+        input, button {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            box-sizing: border-box;
+        }
+        button {
+            background: #581B1D;
+            color: white;
+            border: 0;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="login">
+        <h2>GMU Faculty Portal</h2>
+        <form method="POST">
+            <input name="faculty_id" placeholder="Faculty ID" required>
+            <input name="password" type="password" placeholder="Password" required>
+            <button type="submit">Login</button>
+        </form>
+        <a href="/">Back to Student Login</a>
+    </div>
+</body>
+</html>

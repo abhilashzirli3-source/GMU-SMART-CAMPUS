@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Performance</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial;background:#f1f5fb;margin:0;color:#17243a}
+main{max-width:1100px;margin:30px auto;padding:20px}
+.panel{background:white;padding:25px;border-radius:14px}
+h1{color:#123b70}
+.btn{display:inline-block;background:#123b70;color:white;padding:11px 16px;border-radius:8px;text-decoration:none;margin-bottom:18px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:13px;text-align:left;border-bottom:1px solid #e5eaf1}
+th{background:#f4f7fb;color:#123b70}
+</style>
+</head>
+<body>
+<main>
+
+<a class="btn" href="{{ url_for('faculty') }}">← Faculty Dashboard</a>
+
+<div class="panel">
+<h1>📈 Student Performance Overview</h1>
+<p>Academic marks and recorded attendance percentages.</p>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Student</th>
+<th>Register Number</th>
+<th>Department</th>
+<th>Semester</th>
+<th>Marks</th>
+<th>Attendance</th>
+</tr>
+</thead>
+
+<tbody>
+{% for s in performance %}
+<tr>
+<td>{{ s.name }}</td>
+<td>{{ s.register_number }}</td>
+<td>{{ s.department }}</td>
+<td>{{ s.semester }}</td>
+<td>{{ s.marks_percentage }}%</td>
+<td>
+{% if s.attendance_total %}
+{{ s.attendance_percentage }}%
+{% else %}
+No records
+{% endif %}
+</td>
+</tr>
+{% else %}
+<tr>
+<td colspan="6">No student records available.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</div>
+
+</main>
+</body>
+</html>

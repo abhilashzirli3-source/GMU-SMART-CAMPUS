@@ -1,0 +1,217 @@
+
+/* GMU SMART CAMPUS - MAIN THEME */
+
+:root {
+    --gmu-maroon: #581B1D;
+    --gmu-dark: #321013;
+    --gmu-gold: #DFAF4A;
+    --gmu-white: #FFFFFF;
+    --gmu-bg: #F7F5F2;
+    --gmu-text: #292323;
+}
+
+/* Basic Reset */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--gmu-bg);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+    color: var(--gmu-text);
+}
+
+/* Main Login Container */
+
+.login-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    max-width: 1050px;
+    min-height: 600px;
+    background: var(--gmu-white);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 15px 45px rgba(50, 16, 19, 0.12);
+}
+
+/* University Branding */
+
+.login-brand {
+    background: linear-gradient(
+        145deg,
+        var(--gmu-maroon),
+        var(--gmu-dark)
+    );
+    color: white;
+    padding: 65px 45px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.university-logo {
+    width: 145px;
+    height: 145px;
+    object-fit: contain;
+    background: white;
+    padding: 10px;
+    border-radius: 50%;
+    margin-bottom: 30px;
+}
+
+.login-brand h1 {
+    font-size: 32px;
+    margin-bottom: 12px;
+    letter-spacing: 0.5px;
+}
+
+.brand-subtitle {
+    color: var(--gmu-gold);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.brand-divider {
+    width: 65px;
+    height: 3px;
+    background: var(--gmu-gold);
+    margin: 30px 0;
+    border-radius: 5px;
+}
+
+.brand-description {
+    max-width: 320px;
+    color: #F2E8E8;
+    line-height: 1.8;
+    font-size: 15px;
+}
+
+/* Login Form */
+
+.login-form-section {
+    padding: 70px 55px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.welcome-label {
+    color: var(--gmu-maroon);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.login-heading h2 {
+    font-size: 34px;
+    margin: 13px 0 8px;
+    color: var(--gmu-dark);
+}
+
+.login-heading p {
+    color: #777;
+    font-size: 14px;
+    margin-bottom: 38px;
+}
+
+/* Input Fields */
+
+.form-group {
+    margin-bottom: 23px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 9px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #DED9D5;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: 0.25s;
+}
+
+.form-group input:focus {
+    border-color: var(--gmu-maroon);
+    box-shadow: 0 0 0 3px rgba(88, 27, 29, 0.08);
+}
+
+/* Login Button */
+
+.login-button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 8px;
+    background: var(--gmu-maroon);
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.login-button:hover {
+    background: var(--gmu-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(88, 27, 29, 0.2);
+}
+
+.login-footer {
+    text-align: center;
+    margin-top: 35px;
+    font-size: 13px;
+    color: #888;
+}
+
+/* Mobile Responsive Design */
+
+@media (max-width: 750px) {
+
+    body {
+        padding: 15px;
+    }
+
+    .login-container {
+        grid-template-columns: 1fr;
+    }
+
+    .login-brand {
+        padding: 35px 20px;
+    }
+
+    .university-logo {
+        width: 100px;
+        height: 100px;
+        margin-bottom: 18px;
+    }
+
+    .login-brand h1 {
+        font-size: 25px;
+    }
+
+    .brand-divider {
+        margin: 18px 0;
+    }
+
+    .login-form-section {
+        padding: 40px 25px;
+    }
+}

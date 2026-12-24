@@ -1,0 +1,427 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GMU Smart Campus Chatbot</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #eef2f7;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.chat-container {
+    width: 100%;
+    max-width: 450px;
+    height: 650px;
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.12);
+}
+
+.header {
+    background: #123b70;
+    color: white;
+    padding: 22px;
+    text-align: center;
+}
+
+.header h2 {
+    margin-bottom: 7px;
+}
+
+.header p {
+    font-size: 13px;
+    opacity: 0.9;
+}
+
+.status {
+    color: #a7f3d0;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+#messages {
+    flex: 1;
+    padding: 18px;
+    overflow-y: auto;
+    background: #f8fafc;
+}
+
+.message {
+    padding: 12px 15px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    max-width: 85%;
+    white-space: pre-line;
+    line-height: 1.5;
+    font-size: 14px;
+}
+
+.bot {
+    background: #e2eaf5;
+    color: #172b4d;
+    align-self: flex-start;
+}
+
+.user {
+    background: #123b70;
+    color: white;
+    margin-left: auto;
+}
+
+.quick-questions {
+    padding: 10px;
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    border-top: 1px solid #eee;
+}
+
+.quick-questions button {
+    background: #edf3fa;
+    color: #123b70;
+    border: 1px solid #d5dfeb;
+    border-radius: 20px;
+    padding: 7px 11px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.quick-questions button:hover {
+    background: #dce9f8;
+}
+
+.input-area {
+    display: flex;
+    padding: 12px;
+    border-top: 1px solid #eee;
+    gap: 8px;
+}
+
+#userInput {
+    flex: 1;
+    border: 1px solid #ccd5e0;
+    padding: 12px;
+    border-radius: 25px;
+    outline: none;
+    min-width: 0;
+}
+
+#userInput:focus {
+    border-color: #123b70;
+}
+
+.input-area button {
+    background: #123b70;
+    color: white;
+    border: none;
+    padding: 0 20px;
+    border-radius: 25px;
+    cursor: pointer;
+}
+
+.input-area button:hover {
+    background: #0b2b53;
+}
+</style>
+</head>
+
+<body>
+
+<div class="chat-container">
+
+    <div class="header">
+        <h2>🎓 GMU Smart Campus</h2>
+        <p>Your personal campus assistant</p>
+        <div class="status">● Online and ready to help</div>
+    </div>
+
+    <div id="messages">
+        <div class="message bot">
+            Hello! 👋 Welcome to GMU Smart Campus!
+
+            I can help you with:
+            • Attendance
+            • Academics
+            • Exams
+            • Campus notices
+            • Placements
+            • Fees
+            • Campus facilities
+
+            What would you like to know?
+        </div>
+    </div>
+
+    <div class="quick-questions">
+        <button onclick="askQuestion('Attendance details')">Attendance</button>
+        <button onclick="askQuestion('Exam details')">Exams</button>
+        <button onclick="askQuestion('Placement details')">Placements</button>
+        <button onclick="askQuestion('Campus facilities')">Facilities</button>
+        <button onclick="askQuestion('Fee details')">Fees</button>
+    </div>
+
+    <div class="input-area">
+        <input
+            type="text"
+            id="userInput"
+            placeholder="Ask me anything..."
+            onkeydown="if(event.key==='Enter') sendMessage()"
+        >
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+</div>
+
+<script>
+
+const TOPICS = [
+{
+    id: "attendance",
+    keys: ["attendance", "present", "absent", "percentage", "shortage", "detained", "condonation", "bunk"],
+    answer: `📊 Attendance:
+
+• Check subject-wise attendance in the Attendance module.
+• Many universities require 75% attendance, but confirm GMU's official rules.
+• You can calculate your attendance by entering values like 30/40.`
+},
+{
+    id: "academics",
+    keys: ["academic", "study", "subject", "syllabus", "timetable", "course", "notes", "material", "semester", "marks", "cgpa", "sgpa", "grade", "result"],
+    answer: `📚 Academic Help:
+
+• Check your department for syllabus and study material.
+• Make a weekly study timetable.
+• SGPA is calculated using semester credits and grade points.
+• CGPA represents your overall academic performance.`
+},
+{
+    id: "exams",
+    keys: ["exam", "exams", "test", "internals", "hall ticket", "revision", "prepare", "preparation", "backlog", "supplementary"],
+    answer: `📝 Exam Information:
+
+• Check the Notice Board for exam dates.
+• Hall tickets may depend on attendance and fee clearance.
+• Practise previous question papers.
+• Revise important topics regularly.`
+},
+{
+    id: "notices",
+    keys: ["notice", "notices", "event", "events", "announcement", "circular", "news", "fest", "cultural", "holiday"],
+    answer: `📢 Campus Notices:
+
+• Check the Notice Board for announcements.
+• Stay updated about holidays and events.
+• Check regularly for exam notifications.`
+},
+{
+    id: "career",
+    keys: ["career", "internship", "internships", "job", "placement", "placements", "hackathon", "certification", "resume", "interview", "leetcode", "dsa"],
+    answer: `💼 Career Resources:
+
+• Explore internships and placement opportunities.
+• Practise coding and aptitude questions.
+• Build projects and maintain a GitHub profile.
+• Prepare a professional resume.
+• Attend mock interviews.`
+},
+{
+    id: "facilities",
+    keys: ["library", "canteen", "food", "hostel", "lab", "labs", "wifi", "bus", "transport", "sports", "gym", "facility", "facilities", "medical"],
+    answer: `🏫 Campus Facilities:
+
+GMU campus facilities include:
+
+• Library
+• Computer laboratories
+• Canteen
+• Hostel
+• Transportation
+• Sports facilities
+
+Please confirm timings with the respective department.`
+},
+{
+    id: "fees",
+    keys: ["fee", "fees", "payment", "scholarship", "fine", "receipt"],
+    answer: `💰 Fees and Scholarships:
+
+• Contact the accounts section for fee details.
+• Check scholarship eligibility.
+• Keep payment receipts safe.
+• Check official notices for deadlines.`
+}
+];
+
+const FALLBACK =
+"I'm not sure about that yet. 😊\n\nI can help with attendance, academics, exams, notices, placements, fees and campus facilities.";
+
+let lastTopic = null;
+
+function addMessage(text, type) {
+    const messages = document.getElementById("messages");
+
+    const message = document.createElement("div");
+    message.className = "message " + type;
+    message.textContent = text;
+
+    messages.appendChild(message);
+    messages.scrollTop = messages.scrollHeight;
+}
+
+function getResponse(question) {
+
+    const q = question.toLowerCase().trim();
+    const words = q.replace(/[^a-z0-9\s]/g, " ").split(/\s+/);
+
+    const has = (...list) =>
+        list.some(word => words.includes(word));
+
+    if (!q) return FALLBACK;
+
+    if (has("hello", "hi", "hey", "namaste") && words.length <= 4)
+        return "Hello! 👋 Welcome to GMU Smart Campus. How can I help you?";
+
+    if (has("thanks", "thank", "thx"))
+        return "You're welcome! 😊 Let me know if you need anything else.";
+
+    if (has("bye", "goodbye"))
+        return "Goodbye! 👋 All the best with your studies!";
+
+    if (q.includes("what can you do") || q.includes("who are you") || has("help"))
+        return "I'm your GMU Smart Campus Assistant! I can help with attendance, academics, exams, notices, placements, fees and facilities.";
+
+    if (q.includes("time") && has("what", "current", "now"))
+        return "Current time: " + new Date().toLocaleTimeString();
+
+    if (has("date", "today") && has("what", "is", "tell"))
+        return "Today's date: " + new Date().toLocaleDateString(undefined, {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric"
+        });
+
+    // Attendance calculator
+    const match = q.match(/(\d+)\s*(?:\/|out of|of)\s*(\d+)/);
+
+    if (match) {
+        const attended = Number(match[1]);
+        const total = Number(match[2]);
+
+        if (total > 0 && attended <= total) {
+
+            const percentage = (attended / total * 100).toFixed(1);
+
+            const canMiss = Math.max(
+                0,
+                Math.floor(attended / 0.75 - total)
+            );
+
+            const need = Math.max(
+                0,
+                Math.ceil((0.75 * total - attended) / 0.25)
+            );
+
+            return `📊 Attendance Result:
+
+Classes attended: ${attended}
+Total classes: ${total}
+Attendance: ${percentage}%
+
+` + (percentage >= 75
+                ? `✅ You are above 75% attendance.\nYou can miss approximately ${canMiss} more classes and remain at 75%.`
+                : `⚠️ Your attendance is below 75%.\nYou need approximately ${need} consecutive classes to reach 75%.`);
+        }
+
+        return "Please enter valid attendance values, such as 30/40.";
+    }
+
+    // Follow-up questions
+    if (lastTopic && has("more", "details", "explain", "information")) {
+        const topic = TOPICS.find(t => t.id === lastTopic);
+        if (topic) return topic.answer;
+    }
+
+    // Find matching topic
+    let best = null;
+    let bestScore = 0;
+
+    for (const topic of TOPICS) {
+
+        let score = 0;
+
+        for (const key of topic.keys) {
+
+            if (words.includes(key)) {
+                score += 2;
+            }
+            else if (
+                key.length > 4 &&
+                words.some(word =>
+                    word.length > 4 &&
+                    (word.startsWith(key) || key.startsWith(word))
+                )
+            ) {
+                score += 1;
+            }
+        }
+
+        if (score > bestScore) {
+            bestScore = score;
+            best = topic;
+        }
+    }
+
+    if (best && bestScore >= 2) {
+        lastTopic = best.id;
+        return best.answer;
+    }
+
+    return FALLBACK;
+}
+
+function sendMessage() {
+
+    const input = document.getElementById("userInput");
+    const question = input.value.trim();
+
+    if (!question) return;
+
+    addMessage(question, "user");
+
+    input.value = "";
+
+    const response = getResponse(question);
+
+    setTimeout(() => {
+        addMessage(response, "bot");
+    }, 200);
+}
+
+function askQuestion(question) {
+    document.getElementById("userInput").value = question;
+    sendMessage();
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GMU Faculty Portal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f1f5fb;color:#17243a}
+header{background:#123b70;color:white;padding:25px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+header h1{margin:0 0 8px}
+header p{margin:0;color:#dce8f7}
+main{max-width:1100px;margin:30px auto;padding:0 20px}
+.stats,.modules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.stat,.card{background:white;padding:22px;border-radius:14px;box-shadow:0 3px 15px #0000000c}
+.stat strong{display:block;font-size:30px;color:#123b70;margin-bottom:8px}
+h2{margin:28px 0 18px}
+.card h3{color:#123b70}
+.card p{color:#64748b;line-height:1.5;min-height:40px}
+.btn{display:inline-block;background:#123b70;color:white;padding:11px 17px;border-radius:8px;text-decoration:none}
+.btn:hover{background:#0b2b53}
+.home{color:white;border:1px solid white;padding:10px 15px;border-radius:8px;text-decoration:none}
+</style>
+</head>
+<body>
+<a href="{{ url_for('logout') }}"
+            style="display:inline-block;margin:12px;padding:10px;
+            background:#123b70;color:white;border-radius:8px;
+            text-decoration:none;">Logout</a>
+
+<header>
+<div>
+<h1>🎓 Welcome, Faculty Member</h1>
+<p>GMU Smart Campus · Faculty Management Dashboard</p>
+</div>
+<a class="home" href="{{ url_for('dashboard') }}">Main Dashboard</a>
+</header>
+
+<main>
+
+<div class="stats">
+<div class="stat"><strong>{{ student_count }}</strong>Total Students</div>
+<div class="stat"><strong>{{ marks_count }}</strong>Marks Records</div>
+<div class="stat"><strong>{{ attendance_count }}</strong>Attendance Records</div>
+<div class="stat"><strong>{{ notice_count }}</strong>Campus Notices</div>
+</div>
+
+<h2>Faculty Management Modules</h2>
+
+<div class="modules">
+
+<div class="card">
+<h3>👨‍🎓 Student Records</h3>
+<p>View, add, edit and manage student information.</p>
+<a class="btn" href="{{ url_for('students') }}">Open Students</a>
+</div>
+
+<div class="card">
+<h3>📝 Internal Marks</h3>
+<p>Add and update student internal and external marks.</p>
+<a class="btn" href="{{ url_for('marks') }}">Manage Marks</a>
+</div>
+
+<div class="card">
+<h3>📊 Attendance Management</h3>
+<p>Mark daily attendance and view saved records.</p>
+<a class="btn" href="{{ url_for('faculty_attendance') }}">Manage Attendance</a>
+</div>
+
+<div class="card">
+<h3>📢 Campus Notices</h3>
+<p>Publish announcements, events and exam updates.</p>
+<a class="btn" href="{{ url_for('notices') }}">Manage Notices</a>
+</div>
+
+<div class="card">
+<h3>📈 Performance Overview</h3>
+<p>Review student marks and attendance percentages.</p>
+<a class="btn" href="{{ url_for('faculty_performance') }}">View Performance</a>
+</div>
+
+<div class="card">
+<h3>📚 Study Notes</h3>
+<p>Upload and manage study notes for students.</p>
+<a class="btn" href="{{ url_for('notes') }}">Manage Notes</a>
+</div>
+
+</div>
+</main>
+</body>
+</html>

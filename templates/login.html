@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GMU Smart Campus | Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <main class="login-container">
+
+        <section class="login-brand">
+            <img src="{{ url_for('static', filename='images/gmu-logo.png') }}"
+                 alt="GM University Logo"
+                 class="university-logo">
+
+            <h1>GMU Smart Campus</h1>
+
+            <p class="brand-subtitle">
+                AI Powered Campus Management System
+            </p>
+
+            <div class="brand-divider"></div>
+
+            <p class="brand-description">
+                Connecting students, faculty and campus services
+                through intelligent technology.
+            </p>
+        </section>
+
+        <section class="login-form-section">
+
+            <div class="login-heading">
+                <span class="welcome-label">WELCOME TO GMU</span>
+                <h2>Sign In</h2>
+                <p>Access your smart campus dashboard.</p>
+            </div>
+
+            {% if error %}
+            <p style="color:#b42318;">{{ error }}</p>
+            {% endif %}
+            {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+            <p>{{ message }}</p>
+            {% endfor %}
+            {% endwith %}
+            <form action="/login" method="POST">
+
+                <div class="form-group">
+                    <label for="username">Faculty ID</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Enter your Faculty ID"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        required>
+                </div>
+
+                <button type="submit" class="login-button">
+                    Sign In
+                </button>
+
+            </form>
+
+            <p class="login-footer">
+                GM University, Davangere
+            </p>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
+ 

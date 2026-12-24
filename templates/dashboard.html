@@ -1,0 +1,363 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GMU Smart Campus | Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #f7f5f2;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: #292323;
+        }
+
+        .dashboard { display: flex; min-height: 100vh; }
+
+        .sidebar {
+            width: 245px;
+            background: #321013;
+            color: white;
+            padding: 28px 18px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            text-align: center;
+            padding-bottom: 28px;
+            border-bottom: 1px solid #684448;
+        }
+
+        .brand img {
+            width: 75px;
+            height: 75px;
+            object-fit: contain;
+            background: white;
+            border-radius: 50%;
+            padding: 5px;
+        }
+
+        .brand h2 { font-size: 20px; margin: 12px 0 4px; }
+        .brand p { color: #dfaf4a; font-size: 12px; }
+
+        .menu-title {
+            color: #c7aeb0;
+            font-size: 11px;
+            margin: 28px 10px 12px;
+            letter-spacing: 1.5px;
+        }
+
+        .menu a {
+            display: block;
+            color: #f3e9e9;
+            text-decoration: none;
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .menu a:hover, .menu a.active {
+            background: #581b1d;
+            color: #dfaf4a;
+        }
+
+        .main { flex: 1; padding: 30px 38px; min-width: 0; }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .topbar h2 { margin: 0; color: #321013; }
+        .topbar p { color: #777; margin: 6px 0 0; font-size: 14px; }
+
+        .profile {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            border: 1px solid #eee;
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #581b1d, #321013);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 28px;
+        }
+
+        .welcome h1 { margin: 0 0 10px; font-size: 27px; }
+        .welcome p { color: #f0dfe0; margin: 0; line-height: 1.6; }
+
+        .section-heading {
+            color: #321013;
+            margin: 30px 0 17px;
+            font-size: 19px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 17px;
+        }
+
+        .stat-card, .feature-card, .notice-card {
+            background: white;
+            border: 1px solid #eee9e5;
+            border-radius: 12px;
+            padding: 21px;
+        }
+
+        .stat-card p { color: #777; font-size: 13px; margin: 0 0 12px; }
+        .stat-card h2 { color: #581b1d; font-size: 26px; margin: 0; }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 17px;
+        }
+
+        .feature-card {
+            display: block;
+            text-decoration: none;
+            color: #292323;
+            transition: 0.2s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            border-color: #dfaf4a;
+            box-shadow: 0 8px 20px rgba(50,16,19,0.07);
+        }
+
+        .feature-icon { font-size: 27px; margin-bottom: 12px; }
+        .feature-card h3 { color: #581b1d; font-size: 16px; margin: 0 0 8px; }
+        .feature-card p { color: #777; font-size: 13px; line-height: 1.6; margin: 0; }
+
+        .notice-card { line-height: 1.7; font-size: 14px; }
+        .notice-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #eee9e5;
+        }
+        .notice-item:last-child { border-bottom: none; }
+        .notice-item p { margin: 5px 0; color: #555; }
+        .notice-category {
+            color: #8b5d12;
+            background: #fff2d8;
+            padding: 3px 9px;
+            border-radius: 15px;
+            font-size: 11px;
+        }
+
+        .empty { color: #777; }
+
+        .demo-label {
+            display: inline-block;
+            background: #fff2d8;
+            color: #79520b;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            margin-bottom: 15px;
+        }
+
+        footer { text-align: center; color: #888; padding: 25px; }
+
+        @media(max-width: 1050px) {
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .features { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media(max-width: 650px) {
+            .dashboard { display: block; }
+            .sidebar { width: auto; }
+            .main { padding: 22px 15px; }
+            .features, .stats { grid-template-columns: 1fr; }
+            .topbar { align-items: flex-start; flex-direction: column; }
+        }
+    </style>
+</head>
+
+<body>
+<a href="{{ url_for('logout') }}"
+            style="display:inline-block;margin:12px;padding:10px;
+            background:#123b70;color:white;border-radius:8px;
+            text-decoration:none;">Logout</a>
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <img src="{{ url_for('static', filename='images/gmu-logo.png') }}" alt="GM University Logo">
+            <h2>GMU Smart Campus</h2>
+            <p>AI Powered Campus Management</p>
+        </div>
+
+        <p class="menu-title">MAIN MENU</p>
+        <nav class="menu">
+            <a href="/dashboard" class="active">🏠 Dashboard</a>
+            <a href="/student-profile">👨‍🎓 Student Profile</a>
+            <a href="/students">🗂️ Student Management</a>
+            <a href="/marks">📝 Marks Management</a>
+            <a href="/faculty">👨‍🏫 Faculty Portal</a>
+            <a href="/attendance">📊 Attendance</a>
+            <a href="/notes">📒 Notes & Summarizer</a>
+            <a href="/notices">📢 Exam & Holiday Notices</a>
+            <a href="/study-planner">📚 Study Planner</a>
+            <a href="/assistant">🤖 AI Assistant</a>
+            <a href="/career-resources">💼 Career & Resources</a>
+        </nav>
+
+        <p class="menu-title">ACCOUNT</p>
+        <nav class="menu">
+            <a href="/">↩ Back to Login</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h2>Smart Campus Dashboard</h2>
+                <p>GM University, Davangere · Academic Year 2026–27</p>
+            </div>
+            <div class="profile">👤 Student Portal</div>
+        </header>
+
+        <section class="welcome">
+            <span class="demo-label">SMART CAMPUS PROTOTYPE</span>
+            <h1>Welcome to GMU Smart Campus!</h1>
+            <p>Your academic journey, student records, study resources and campus services — all in one place.</p>
+        </section>
+
+        <h2 class="section-heading">Campus Overview</h2>
+
+        <section class="stats">
+            <div class="stat-card">
+                <p>Attendance</p>
+                <h2>85%</h2>
+                <small>Demo information</small>
+            </div>
+
+            <div class="stat-card">
+                <p>Registered Students</p>
+                <h2>{{ student_count }}</h2>
+                <small>Student database</small>
+            </div>
+
+            <div class="stat-card">
+                <p>Study Resources</p>
+                <h2>24</h2>
+                <small>Prototype count</small>
+            </div>
+
+            <div class="stat-card">
+                <p>Campus Notices</p>
+                <h2>{{ notices|length }}</h2>
+                <small>Saved announcements</small>
+            </div>
+        </section>
+
+        <h2 class="section-heading">Explore Smart Campus</h2>
+
+        <section class="features">
+
+            <a href="/student-profile" class="feature-card">
+                <div class="feature-icon">👨‍🎓</div>
+                <h3>Student Profile</h3>
+                <p>View personal details, academic information and subject-wise performance.</p>
+            </a>
+
+            <a href="/students" class="feature-card">
+                <div class="feature-icon">🗂️</div>
+                <h3>Student Management</h3>
+                <p>Add, edit and manage student registration records.</p>
+            </a>
+
+            <a href="/marks" class="feature-card">
+                <div class="feature-icon">📝</div>
+                <h3>Marks Management</h3>
+                <p>Enter internal and external marks and maintain academic records.</p>
+            </a>
+
+            <a href="/notes" class="feature-card">
+                <div class="feature-icon">📒</div>
+                <h3>Notes & Summarizer</h3>
+                <p>Save subject notes and generate concise summaries.</p>
+            </a>
+
+            <a href="/notices" class="feature-card">
+                <div class="feature-icon">📢</div>
+                <h3>Exam & Holiday Notices</h3>
+                <p>Publish and view examination updates, holidays and announcements.</p>
+            </a>
+
+            <a href="/attendance" class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Attendance Management</h3>
+                <p>View attendance records and subject-wise summaries.</p>
+            </a>
+
+            <a href="/study-planner" class="feature-card">
+                <div class="feature-icon">📚</div>
+                <h3>Study Planner</h3>
+                <p>Organize study schedules and plan academic tasks.</p>
+            </a>
+
+            <a href="/assistant" class="feature-card">
+                <div class="feature-icon">🤖</div>
+                <h3>AI Campus Assistant</h3>
+                <p>Get assistance with campus-related questions and information.</p>
+            </a>
+
+            <a href="/faculty" class="feature-card">
+                <div class="feature-icon">👨‍🏫</div>
+                <h3>Faculty Portal</h3>
+                <p>Access the faculty information module.</p>
+            </a>
+
+            <a href="/career-resources" class="feature-card">
+                <div class="feature-icon">💼</div>
+                <h3>Career & Resources</h3>
+                <p>Explore career guidance, internships and technical learning resources.</p>
+            </a>
+
+        </section>
+
+        <h2 class="section-heading">Latest Campus Notices</h2>
+
+        <section class="notice-card">
+            <strong>📢 Recent Announcements</strong>
+
+            {% if notices %}
+                {% for notice in notices[:5] %}
+                    <div class="notice-item">
+                        <strong>{{ notice.title }}</strong>
+                        <span class="notice-category">{{ notice.category }}</span>
+                        <p>{{ notice.description }}</p>
+                        {% if notice.event_date %}
+                            <small>📅 Event date: {{ notice.event_date }}</small>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty">No announcements have been added yet.</p>
+                <p><a href="/notices">Go to Notices Management →</a></p>
+            {% endif %}
+        </section>
+
+        <footer>GM University, Davangere · Smart Campus Prototype</footer>
+
+    </main>
+</div>
+</body>
+</html>

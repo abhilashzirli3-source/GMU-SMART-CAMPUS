@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Notes | GMU Smart Campus</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#F7F5F2;color:#321013}
+header{background:#581B1D;color:white;padding:22px 35px;display:flex;justify-content:space-between;align-items:center}
+header a{color:white;text-decoration:none;background:#763033;padding:10px 16px;border-radius:7px}
+.container{max-width:1100px;margin:35px auto;padding:0 20px}
+.card{background:white;padding:25px;border-radius:13px;margin-bottom:25px;box-shadow:0 4px 15px #0000000c}
+h2{color:#581B1D;margin-bottom:18px}
+label{display:block;font-size:13px;color:#666;margin:14px 0 7px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:7px;font-size:14px;font-family:inherit}
+textarea{min-height:160px;resize:vertical}
+button{border:0;cursor:pointer;border-radius:7px;padding:12px 18px;font-size:14px}
+.primary{background:#581B1D;color:white;margin-top:16px}
+.note{border:1px solid #eee;padding:18px;border-radius:10px;margin-top:15px}
+.note h3{color:#581B1D;margin-bottom:7px}
+.note p{color:#666;white-space:pre-wrap;line-height:1.6}
+.delete{background:#a83232;color:white;margin-top:12px}
+.message{background:#fff3d8;color:#654300;padding:12px;border-radius:7px;margin-bottom:15px}
+</style>
+</head>
+
+<body>
+<header>
+<h2 style="color:white;margin:0">GMU Smart Campus</h2>
+<a href="/dashboard">Back to Dashboard</a>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>📚 Student Notes Management</h2>
+<p>Create, organize and save your academic notes.</p>
+
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+{% for message in messages %}
+<div class="message">{{ message }}</div>
+{% endfor %}
+{% endif %}
+{% endwith %}
+
+<form action="{{ url_for('add_note') }}" method="POST">
+
+<label>Note Title</label>
+<input type="text" name="title" placeholder="Example: Binary Number System" required>
+
+<label>Subject</label>
+<select name="subject" required>
+<option value="">Select Subject</option>
+<option>Engineering Mathematics</option>
+<option>Programming in C</option>
+<option>Digital Logic</option>
+<option>Introduction to AI</option>
+<option>Mathematics Lab</option>
+<option>Other</option>
+</select>
+
+<label>Note Content</label>
+<textarea name="content" placeholder="Write or paste your study notes here..." required></textarea>
+
+<button class="primary" type="submit">+ Save Notes</button>
+</form>
+</div>
+
+<div class="card">
+<h2>Saved Study Notes</h2>
+
+{% for note in notes %}
+<div class="note">
+<h3>{{ note.title }}</h3>
+<p><strong>Subject:</strong> {{ note.subject }}</p>
+<p>{{ note.content }}</p>
+
+<form action="{{ url_for('delete_note', note_id=note.id) }}" method="POST" onsubmit="return confirm('Delete this note?')">
+<button class="delete" type="submit">Delete Note</button>
+</form>
+</div>
+{% else %}
+<p>No notes saved yet. Add your first study note above!</p>
+{% endfor %}
+
+
+</div>
+
+<div class="card">
+    <h2>✨ AI Notes Summarizer</h2>
+    <p>Convert lengthy study notes into concise revision points.</p>
+
+    <label>Paste Your Study Material</label>
+    <textarea id="summaryInput" placeholder="Paste your notes here..."></textarea>
+
+    <button class="primary" type="button" onclick="summarizeNotes()">
+        Generate Summary
+    </button>
+
+    <div id="summaryResult" style="display:none;margin-top:22px;">
+        <h3 style="color:#581B1D;margin-bottom:12px;">Your Revision Summary</h3>
+        <div id="summaryText" style="background:#F7F5F2;padding:18px;border-radius:9px;line-height:1.8;white-space:pre-wrap;"></div>
+        <p style="color:#888;font-size:12px;margin-top:10px;">Extractive text summarization demo — generated locally.</p>
+    </div>
+</div>
+
+<script>
+function summarizeNotes() {
+    const input = document.getElementById("summaryInput").value.trim();
+    const result = document.getElementById("summaryResult");
+    const output = document.getElementById("summaryText");
+
+    if (!input) {
+        alert("Please paste your study notes first.");
+        return;
+    }
+
+    const sentences = input.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [input];
+
+    const keywords = [
+        "definition", "important", "means", "because",
+        "therefore", "types", "example", "process",
+        "advantages", "applications", "functions"
+    ];
+
+    const scored = sentences.map((sentence, index) => {
+        const lower = sentence.toLowerCase();
+        let score = 0;
+
+        keywords.forEach(word => {
+            if (lower.includes(word)) score++;
+        });
+
+        if (index === 0) score += 1;
+
+        return { sentence: sentence.trim(), score, index };
+    });
+
+    const count = Math.max(1, Math.ceil(sentences.length * 0.4));
+
+    const selected = scored
+        .sort((a, b) => b.score - a.score || a.index - b.index)
+        .slice(0, count)
+        .sort((a, b) => a.index - b.index);
+
+    output.textContent = selected
+        .map(item => "• " + item.sentence)
+        .join("\n\n");
+
+    result.style.display = "block";
+}
+</script>
+
+</div>
+</body>
+</html>
+

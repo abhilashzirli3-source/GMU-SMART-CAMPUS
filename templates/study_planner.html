@@ -1,0 +1,289 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GMU | Smart Study Planner</title>
+
+<style>
+* { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',Arial,sans-serif; }
+
+body { background:#F7F5F2; color:#292323; }
+
+header {
+    background:linear-gradient(120deg,#321013,#581B1D);
+    color:white; padding:22px 6%;
+    display:flex; justify-content:space-between;
+    align-items:center; flex-wrap:wrap; gap:12px;
+}
+
+header a { color:#DFAF4A; text-decoration:none; }
+
+.container { max-width:1100px; margin:35px auto; padding:20px; }
+
+.heading { margin-bottom:25px; }
+.heading h1 { color:#581B1D; margin-bottom:8px; }
+.heading p { color:#777; }
+
+.demo {
+    display:inline-block; background:#FFF0CF;
+    color:#805600; padding:7px 12px;
+    border-radius:20px; font-size:12px; margin-top:12px;
+}
+
+.stats {
+    display:grid; grid-template-columns:repeat(3,1fr);
+    gap:18px; margin-bottom:25px;
+}
+
+.stat,.panel {
+    background:white; padding:23px; border-radius:14px;
+    box-shadow:0 5px 20px rgba(0,0,0,.04);
+}
+
+.stat p { color:#777; font-size:14px; }
+.stat h2 { color:#581B1D; margin-top:10px; font-size:29px; }
+
+.panel { margin-bottom:22px; }
+.panel h3 { color:#581B1D; margin-bottom:20px; }
+
+.form-grid {
+    display:grid; grid-template-columns:2fr 1fr 1fr;
+    gap:13px; margin-bottom:15px;
+}
+
+input,select {
+    width:100%; padding:13px;
+    border:1px solid #ddd; border-radius:8px;
+    background:white; font-size:14px;
+}
+
+button {
+    cursor:pointer; border:0; border-radius:8px;
+    padding:12px 19px; font-weight:600;
+}
+
+.add-btn { background:#581B1D; color:white; }
+.add-btn:hover { background:#321013; }
+
+.progress {
+    height:11px; background:#eee;
+    border-radius:20px; overflow:hidden; margin-top:12px;
+}
+
+.progress-fill {
+    height:100%; width:0%;
+    background:#DFAF4A; transition:.3s;
+}
+
+.task {
+    display:flex; align-items:center;
+    justify-content:space-between; gap:12px;
+    padding:15px 0; border-bottom:1px solid #eee;
+}
+
+.task-info { flex:1; }
+.task-info h4 { color:#321013; margin-bottom:5px; }
+.task-info p { font-size:13px; color:#777; }
+
+.task.completed h4 { text-decoration:line-through; color:#999; }
+
+.priority {
+    display:inline-block; font-size:11px;
+    padding:5px 9px; border-radius:15px;
+    background:#FFF0CF; color:#805600;
+    margin-top:6px;
+}
+
+.delete-btn { background:#FCE8E5; color:#B3261E; }
+.done-btn { background:#E4F5E9; color:#23743B; }
+
+.empty { color:#888; padding:20px 0; text-align:center; }
+
+@media(max-width:700px) {
+    .stats { grid-template-columns:1fr; }
+    .form-grid { grid-template-columns:1fr; }
+    .task { flex-wrap:wrap; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>GMU Smart Campus</h2>
+    <a href="/dashboard">← Back to Dashboard</a>
+</header>
+
+<main class="container">
+
+<section class="heading">
+    <h1>Smart Study Planner</h1>
+    <p>Organise your learning, manage academic tasks and track your progress.</p>
+    <span class="demo">INTERACTIVE DEMO · PERSONAL TASKS</span>
+</section>
+
+<section class="stats">
+    <div class="stat">
+        <p>Total Study Tasks</p>
+        <h2 id="total">0</h2>
+    </div>
+    <div class="stat">
+        <p>Completed Tasks</p>
+        <h2 id="completed">0</h2>
+    </div>
+    <div class="stat">
+        <p>Study Progress</p>
+        <h2 id="percentage">0%</h2>
+    </div>
+</section>
+
+<section class="panel">
+    <h3>My Study Progress</h3>
+    <p id="progressText">Start adding tasks to track your progress.</p>
+    <div class="progress">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+</section>
+
+<section class="panel">
+    <h3>+ Create a Study Task</h3>
+
+    <form id="taskForm">
+        <div class="form-grid">
+            <input id="taskName" type="text"
+                placeholder="Enter study task or subject" required>
+
+            <input id="taskDate" type="date" required>
+
+            <select id="priority">
+                <option value="High">High Priority</option>
+                <option value="Medium" selected>Medium Priority</option>
+                <option value="Low">Low Priority</option>
+            </select>
+        </div>
+
+        <button class="add-btn" type="submit">+ Add Study Task</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h3>My Study Schedule</h3>
+    <div id="taskList">
+        <div class="empty">No tasks yet. Add your first study task!</div>
+    </div>
+</section>
+
+</main>
+
+<script>
+let tasks = [];
+
+try {
+    tasks = JSON.parse(localStorage.getItem("gmuStudyTasks")) || [];
+} catch {
+    tasks = [];
+}
+
+const form = document.getElementById("taskForm");
+
+form.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const name = document.getElementById("taskName").value.trim();
+    const date = document.getElementById("taskDate").value;
+    const priority = document.getElementById("priority").value;
+
+    if (!name || !date) return;
+
+    tasks.push({
+        id: Date.now() + Math.random(),
+        name,
+        date,
+        priority,
+        completed: false
+    });
+
+    saveTasks();
+    form.reset();
+    document.getElementById("priority").value = "Medium";
+});
+
+function saveTasks() {
+    localStorage.setItem("gmuStudyTasks", JSON.stringify(tasks));
+    renderTasks();
+}
+
+function renderTasks() {
+    const list = document.getElementById("taskList");
+    const total = tasks.length;
+    const completed = tasks.filter(t => t.completed).length;
+    const percent = total ? Math.round(completed / total * 100) : 0;
+
+    document.getElementById("total").textContent = total;
+    document.getElementById("completed").textContent = completed;
+    document.getElementById("percentage").textContent = percent + "%";
+    document.getElementById("progressFill").style.width = percent + "%";
+    document.getElementById("progressText").textContent =
+        total ? completed + " of " + total + " tasks completed." :
+        "Start adding tasks to track your progress.";
+
+    list.innerHTML = "";
+
+    if (!total) {
+        list.innerHTML = '<div class="empty">No tasks yet. Add your first study task!</div>';
+        return;
+    }
+
+    tasks.sort((a,b) => a.date.localeCompare(b.date));
+
+    tasks.forEach(task => {
+        const item = document.createElement("div");
+        item.className = "task" + (task.completed ? " completed" : "");
+
+        const info = document.createElement("div");
+        info.className = "task-info";
+
+        const title = document.createElement("h4");
+        title.textContent = task.name;
+
+        const date = document.createElement("p");
+        date.textContent = "Due: " + task.date;
+
+        const priority = document.createElement("span");
+        priority.className = "priority";
+        priority.textContent = task.priority + " Priority";
+
+        info.append(title, date, priority);
+
+        const actions = document.createElement("div");
+
+        const done = document.createElement("button");
+        done.className = "done-btn";
+        done.textContent = task.completed ? "Undo" : "Complete";
+        done.onclick = () => {
+            task.completed = !task.completed;
+            saveTasks();
+        };
+
+        const remove = document.createElement("button");
+        remove.className = "delete-btn";
+        remove.textContent = "Delete";
+        remove.style.marginLeft = "7px";
+        remove.onclick = () => {
+            tasks = tasks.filter(t => t.id !== task.id);
+            saveTasks();
+        };
+
+        actions.append(done, remove);
+        item.append(info, actions);
+        list.appendChild(item);
+    });
+}
+
+renderTasks();
+</script>
+
+</body>
+</html>

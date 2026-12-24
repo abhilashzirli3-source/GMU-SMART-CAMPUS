@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edit Student | GMU Smart Campus</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#F7F5F2;color:#321013}
+header{background:#581B1D;color:white;padding:22px 35px;display:flex;justify-content:space-between;align-items:center}
+header a{color:white;text-decoration:none;background:#763033;padding:10px 16px;border-radius:7px}
+.container{max-width:750px;margin:45px auto;padding:0 20px}
+.card{background:white;padding:30px;border-radius:14px;box-shadow:0 4px 15px #0000000c}
+h2{color:#581B1D;margin-bottom:8px}
+.subtitle{color:#777;margin-bottom:25px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+label{display:block;font-size:13px;color:#666;margin-bottom:7px}
+input,select{width:100%;padding:13px;border:1px solid #ddd;border-radius:7px;font-size:14px}
+button{background:#581B1D;color:white;border:0;padding:13px 22px;border-radius:7px;margin-top:22px;cursor:pointer;font-size:14px}
+button:hover{background:#763033}
+@media(max-width:550px){.grid{grid-template-columns:1fr}header{padding:18px;gap:10px;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header>
+<h2 style="color:white">GMU Smart Campus</h2>
+<a href="/students">Back to Students</a>
+</header>
+
+<div class="container">
+<div class="card">
+<h2>Edit Student Information</h2>
+<p class="subtitle">Update the student's academic and personal details.</p>
+
+<form method="POST">
+<div class="grid">
+<div>
+<label>Student Name</label>
+<input type="text" name="name" value="{{ student.name }}" required>
+</div>
+
+<div>
+<label>Register Number</label>
+<input type="text" name="register_number" value="{{ student.register_number }}" required>
+</div>
+
+<div>
+<label>Department</label>
+<input type="text" name="department" value="{{ student.department or '' }}" required>
+</div>
+
+<div>
+<label>Semester</label>
+<select name="semester" required>
+{% for number in range(1, 9) %}
+<option value="{{ number }}" {% if student.semester == number %}selected{% endif %}>
+Semester {{ number }}
+</option>
+{% endfor %}
+</select>
+</div>
+</div>
+
+<button type="submit">Save Changes</button>
+</form>
+</div>
+</div>
+</body>
+</html>

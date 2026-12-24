@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+
+<p class="eyebrow">GM UNIVERSITY</p>
+<h1>Admin Dashboard</h1>
+<p class="muted">Welcome to GMU Smart Campus Administration.</p>
+
+<section class="panel">
+    <h2>Campus Accounts</h2>
+    <p>Manage faculty and student accounts.</p>
+
+    <div class="table-wrap">
+        <table>
+            <tr>
+                <th>Full Name</th>
+                <th>Username</th>
+                <th>Role</th>
+            </tr>
+
+            {% for user in users %}
+            <tr>
+                <td>{{ user.full_name }}</td>
+                <td>{{ user.username }}</td>
+                <td>{{ user.role|title }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3">No accounts found.</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</section>
+
+{% endblock %}

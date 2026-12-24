@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exam & Holiday Updates | GMU Smart Campus</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#F7F5F2;color:#321013}
+header{background:#581B1D;color:white;padding:22px 35px;display:flex;justify-content:space-between;align-items:center}
+header a{color:white;text-decoration:none;background:#763033;padding:10px 16px;border-radius:7px}
+.container{max-width:1100px;margin:35px auto;padding:0 20px}
+.hero{background:linear-gradient(120deg,#581B1D,#321013);color:white;padding:30px;border-radius:14px;margin-bottom:25px}
+.hero h1{margin-bottom:10px}
+.card{background:white;padding:25px;border-radius:13px;margin-bottom:25px;box-shadow:0 4px 15px #0000000c}
+h2{color:#581B1D;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:block;font-size:13px;color:#666;margin:14px 0 7px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:7px;font-size:14px;font-family:inherit}
+textarea{min-height:100px;resize:vertical}
+button{border:0;cursor:pointer;border-radius:7px;padding:12px 18px;font-size:14px}
+.primary{background:#581B1D;color:white;margin-top:18px}
+.notice{border:1px solid #eee;padding:20px;border-radius:10px;margin-top:15px}
+.notice h3{color:#581B1D;margin-bottom:8px}
+.notice p{color:#666;line-height:1.6;margin-top:5px}
+.tag{display:inline-block;background:#f5e8d0;color:#654300;padding:5px 10px;border-radius:20px;font-size:12px;margin-bottom:10px}
+.date{font-size:13px;color:#777}
+.delete{background:#a83232;color:white;margin-top:12px}
+.message{background:#fff3d8;color:#654300;padding:12px;border-radius:7px;margin-bottom:15px}
+.empty{color:#777;text-align:center;padding:20px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}header{padding:18px;gap:10px;flex-wrap:wrap}}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2 style="color:white;margin:0">GMU Smart Campus</h2>
+<a href="/dashboard">Back to Dashboard</a>
+</header>
+
+<div class="container">
+
+<div class="hero">
+<h1>📅 Exam & Holiday Updates</h1>
+<p>Stay informed about examination schedules, holidays and important academic announcements.</p>
+</div>
+
+<div class="card">
+<h2>Publish a Campus Update</h2>
+
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+{% for message in messages %}
+<div class="message">{{ message }}</div>
+{% endfor %}
+{% endif %}
+{% endwith %}
+
+<form action="{{ url_for('add_notice') }}" method="POST">
+
+<label>Announcement Title</label>
+<input type="text" name="title" placeholder="Enter announcement title" required>
+
+<div class="grid">
+<div>
+<label>Category</label>
+<select name="category" required>
+<option value="">Select Category</option>
+<option value="Examination">Examination</option>
+<option value="Holiday">Holiday</option>
+<option value="Academic">Academic</option>
+<option value="General">General</option>
+</select>
+</div>
+
+<div>
+<label>Event / Effective Date</label>
+<input type="date" name="event_date">
+</div>
+</div>
+
+<label>Description</label>
+<textarea name="description" placeholder="Enter announcement details..." required></textarea>
+
+<button class="primary" type="submit">+ Publish Update</button>
+</form>
+</div>
+
+<div class="card">
+<h2>Latest Campus Announcements</h2>
+
+{% for notice in notices %}
+<div class="notice">
+<span class="tag">{{ notice.category }}</span>
+<h3>{{ notice.title }}</h3>
+<p>{{ notice.description }}</p>
+{% if notice.event_date %}
+<p class="date">Event date: {{ notice.event_date }}</p>
+{% endif %}
+<p class="date">Published: {{ notice.created_at }}</p>
+
+<form action="{{ url_for('delete_notice', notice_id=notice.id) }}" method="POST" onsubmit="return confirm('Delete this announcement?')">
+<button class="delete" type="submit">Delete Update</button>
+</form>
+</div>
+{% else %}
+<p class="empty">No announcements published yet.</p>
+{% endfor %}
+
+</div>
+</div>
+</body>
+</html>

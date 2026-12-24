@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marks Management | GMU Smart Campus</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #F7F5F2;
+            color: #321013;
+        }
+
+        header {
+            background: #581B1D;
+            color: white;
+            padding: 22px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h1 {
+            font-size: 23px;
+        }
+
+        header a {
+            color: white;
+            background: #763033;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .intro {
+            margin-bottom: 25px;
+        }
+
+        .intro h2 {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px #0000000c;
+            margin-bottom: 25px;
+        }
+
+        h3 {
+            color: #581B1D;
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            background: white;
+        }
+
+        button {
+            background: #581B1D;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 13px 22px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+
+        button:hover {
+            background: #763033;
+        }
+
+        .message {
+            padding: 12px;
+            background: #F8F0DD;
+            border-left: 4px solid #DFAF4A;
+            border-radius: 6px;
+            margin-bottom: 18px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 650px;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #581B1D;
+            color: white;
+            padding: 14px;
+            text-align: left;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #FBF7F0;
+        }
+
+        .empty {
+            text-align: center;
+            color: #777;
+            padding: 25px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 18px;
+            }
+
+            .card {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>GMU Smart Campus</h1>
+    <a href="/dashboard">Back to Dashboard</a>
+</header>
+
+<div class="container">
+
+    <div class="intro">
+        <h2>Marks Management</h2>
+        <p>Enter, manage and review student academic performance.</p>
+    </div>
+
+    <section class="card">
+        <h3>Enter Student Marks</h3>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form action="{{ url_for('add_marks') }}" method="POST">
+
+            <div class="form-grid">
+
+                <div>
+                    <label>Student</label>
+                    <select name="register_number" required>
+                        <option value="">Select Student</option>
+                        {% for student in students %}
+                        <option value="{{ student.register_number }}">
+                            {{ student.name }} — {{ student.register_number }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label>Semester</label>
+                    <input type="number" name="semester" min="1" max="8" required>
+                </div>
+
+                <div>
+                    <label>Subject</label>
+                    <input type="text" name="subject" placeholder="e.g. Programming in C" required>
+                </div>
+
+                <div>
+                    <label>Internal Marks</label>
+                    <input type="number" name="internal_marks" min="0" step="0.5" required>
+                </div>
+
+                <div>
+                    <label>External Marks</label>
+                    <input type="number" name="external_marks" min="0" step="0.5" required>
+                </div>
+
+                <div>
+                    <label>Maximum Marks</label>
+                    <input type="number" name="maximum_marks" min="1" value="100" required>
+                </div>
+
+            </div>
+
+            <button type="submit">Save Student Marks</button>
+
+        </form>
+    </section>
+
+    <section class="card">
+        <h3>Saved Academic Records</h3>
+
+        {% if marks %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Register Number</th>
+                        <th>Semester</th>
+                        <th>Subject</th>
+                        <th>Internal</th>
+                        <th>External</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for mark in marks %}
+                    <tr>
+                        <td>{{ mark.register_number }}</td>
+                        <td>{{ mark.semester }}</td>
+                        <td>{{ mark.subject }}</td>
+                        <td>{{ mark.internal_marks }}</td>
+                        <td>{{ mark.external_marks }}</td>
+                        <td>{{ mark.internal_marks + mark.external_marks }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty">No marks have been entered yet.</div>
+        {% endif %}
+
+    </section>
+
+</div>
+
+<footer>
+    GM University, Davangere · Smart Campus Prototype
+</footer>
+
+</body>
+</html>
