@@ -12,9 +12,9 @@ from werkzeug.security import check_password_hash
 from database.db import initialize_database, get_connection
 
 
-# --------------------------------------------------
+# ==================================================
 # APP CONFIGURATION
-# --------------------------------------------------
+# ==================================================
 
 app = Flask(__name__)
 
@@ -26,9 +26,9 @@ app.secret_key = os.environ.get(
 initialize_database()
 
 
-# --------------------------------------------------
+# ==================================================
 # DATABASE INITIALIZATION
-# --------------------------------------------------
+# ==================================================
 
 def initialize_faculty_tables():
     con = get_connection()
@@ -51,53 +51,106 @@ def initialize_faculty_tables():
 initialize_faculty_tables()
 
 
-# --------------------------------------------------
-# FACULTY LOGIN PROTECTION
-# --------------------------------------------------
+# ==================================================
+# FACULTY AUTHENTICATION
+# ==================================================
 
 def faculty_required(function):
     @wraps(function)
     def wrapper(*args, **kwargs):
         if "faculty_id" not in session:
-            flash("Please log in as faculty first.")
-            return redirect(url_for("faculty_login"))
+            flash("Please log in first.")
+            return redirect(url_for("home"))
 
         return function(*args, **kwargs)
 
     return wrapper
 
 
-# --------------------------------------------------
-# STUDENT PORTAL HOME AND LOGIN
-# --------------------------------------------------
+def authenticate_faculty(username, password):
+    con = get_connection()
+
+    try:
+        faculty_record = con.execute("""
+            SELECT *
+            FROM faculty
+            WHERE faculty_id = ?
+            AND is_active = 1
+        """, (username,)).fetchone()
+
+    finally:
+        con.close()
+
+    if not faculty_record:
+        return None
+
+    password_hash = faculty_record["password_hash"]
+
+    if not password_hash:
+        return None
+
+    try:
+        if check_password_hash(password_hash, password):
+            return faculty_record
+    except (ValueError, TypeError):
+        return None
+
+    return None
+
+
+# ==================================================
+# HOME AND MAIN LOGIN
+# ==================================================
 
 @app.route("/")
 def home():
+    if "faculty_id" in session:
+        return redirect(url_for("faculty"))
+
     return render_template("login.html")
 
 
-@app.route("/login", methods=["POST"])
+@app.route("/login", methods=["GET", "POST"])
 def login():
+
+    if request.method == "GET":
+        return redirect(url_for("home"))
+
     username = request.form.get("username", "").strip()
     password = request.form.get("password", "")
 
     if not username or not password:
         return render_template(
             "login.html",
-            error="Please enter your login details."
+            error="Please enter your username and password."
         )
 
-    # Existing student login flow retained.
-    # This is not yet real student authentication.
-    return redirect(url_for("dashboard"))
+    faculty_record = authenticate_faculty(username, password)
+
+    if faculty_record:
+        session.clear()
+
+        session["faculty_id"] = faculty_record["faculty_id"]
+        session["faculty_name"] = faculty_record["name"]
+
+        flash("Login successful!")
+
+        return redirect(url_for("faculty"))
+
+    return render_template(
+        "login.html",
+        error="Invalid username or password."
+    )
 
 
-# --------------------------------------------------
-# MAIN STUDENT DASHBOARD
-# --------------------------------------------------
+# ==================================================
+# MAIN DASHBOARD
+# ==================================================
 
 @app.route("/dashboard")
+@faculty_required
 def dashboard():
+
     con = get_connection()
 
     student_count = con.execute(
@@ -130,14 +183,14 @@ def dashboard():
     )
 
 
-# --------------------------------------------------
+# ==================================================
 # STUDENT MANAGEMENT
-# Faculty access required
-# --------------------------------------------------
+# ==================================================
 
 @app.route("/students")
 @faculty_required
 def students():
+
     con = get_connection()
 
     student_list = con.execute("""
@@ -157,6 +210,7 @@ def students():
 @app.route("/add-student", methods=["POST"])
 @faculty_required
 def add_student():
+
     name = request.form.get("name", "").strip()
     reg = request.form.get("register_number", "").strip()
     department = request.form.get("department", "").strip()
@@ -200,6 +254,7 @@ def add_student():
 @app.route("/edit-student/<int:student_id>", methods=["GET", "POST"])
 @faculty_required
 def edit_student(student_id):
+
     con = get_connection()
 
     student = con.execute(
@@ -213,6 +268,7 @@ def edit_student(student_id):
         return redirect(url_for("students"))
 
     if request.method == "POST":
+
         name = request.form.get("name", "").strip()
         reg = request.form.get("register_number", "").strip()
         department = request.form.get("department", "").strip()
@@ -226,16 +282,12 @@ def edit_student(student_id):
         except ValueError:
             con.close()
             flash("Invalid semester.")
-            return redirect(
-                url_for("edit_student", student_id=student_id)
-            )
+            return redirect(url_for("edit_student", student_id=student_id))
 
         if not all([name, reg, department]):
             con.close()
             flash("Complete all fields.")
-            return redirect(
-                url_for("edit_student", student_id=student_id)
-            )
+            return redirect(url_for("edit_student", student_id=student_id))
 
         try:
             old_reg = student["register_number"]
@@ -250,6 +302,7 @@ def edit_student(student_id):
             """, (reg, name, department, semester, student_id))
 
             if reg != old_reg:
+
                 con.execute("""
                     UPDATE marks
                     SET register_number = ?
@@ -273,21 +326,17 @@ def edit_student(student_id):
             con.close()
 
             flash("Register number already exists.")
-            return redirect(
-                url_for("edit_student", student_id=student_id)
-            )
+            return redirect(url_for("edit_student", student_id=student_id))
 
     con.close()
 
-    return render_template(
-        "edit_student.html",
-        student=student
-    )
+    return render_template("edit_student.html", student=student)
 
 
 @app.route("/delete-student/<int:student_id>", methods=["POST"])
 @faculty_required
 def delete_student(student_id):
+
     con = get_connection()
 
     student = con.execute("""
@@ -300,18 +349,15 @@ def delete_student(student_id):
         reg = student["register_number"]
 
         con.execute(
-            "DELETE FROM marks WHERE register_number = ?",
-            (reg,)
+            "DELETE FROM marks WHERE register_number = ?", (reg,)
         )
 
         con.execute(
-            "DELETE FROM attendance WHERE register_number = ?",
-            (reg,)
+            "DELETE FROM attendance WHERE register_number = ?", (reg,)
         )
 
         con.execute(
-            "DELETE FROM students WHERE id = ?",
-            (student_id,)
+            "DELETE FROM students WHERE id = ?", (student_id,)
         )
 
         con.commit()
@@ -325,13 +371,14 @@ def delete_student(student_id):
     return redirect(url_for("students"))
 
 
-# --------------------------------------------------
+# ==================================================
 # MARKS MANAGEMENT
-# --------------------------------------------------
+# ==================================================
 
 @app.route("/marks")
 @faculty_required
 def marks():
+
     con = get_connection()
 
     student_list = con.execute("""
@@ -358,6 +405,7 @@ def marks():
 @app.route("/add-marks", methods=["POST"])
 @faculty_required
 def add_marks():
+
     reg = request.form.get("register_number", "").strip()
     subject = request.form.get("subject", "").strip()
 
@@ -387,8 +435,7 @@ def add_marks():
     con = get_connection()
 
     student = con.execute("""
-        SELECT id
-        FROM students
+        SELECT id FROM students
         WHERE register_number = ?
     """, (reg,)).fetchone()
 
@@ -399,49 +446,34 @@ def add_marks():
 
     try:
         existing = con.execute("""
-            SELECT id
-            FROM marks
+            SELECT id FROM marks
             WHERE register_number = ?
-              AND semester = ?
-              AND subject = ?
+            AND semester = ?
+            AND subject = ?
         """, (reg, semester, subject)).fetchone()
 
         if existing:
+
             con.execute("""
                 UPDATE marks
                 SET internal_marks = ?,
                     external_marks = ?,
                     maximum_marks = ?
                 WHERE id = ?
-            """, (
-                internal,
-                external,
-                maximum,
-                existing["id"]
-            ))
+            """, (internal, external, maximum, existing["id"]))
 
             flash("Marks updated successfully!")
 
         else:
+
             con.execute("""
                 INSERT INTO marks
                 (
-                    register_number,
-                    semester,
-                    subject,
-                    internal_marks,
-                    external_marks,
-                    maximum_marks
+                    register_number, semester, subject,
+                    internal_marks, external_marks, maximum_marks
                 )
                 VALUES (?, ?, ?, ?, ?, ?)
-            """, (
-                reg,
-                semester,
-                subject,
-                internal,
-                external,
-                maximum
-            ))
+            """, (reg, semester, subject, internal, external, maximum))
 
             flash("Marks saved successfully!")
 
@@ -457,13 +489,14 @@ def add_marks():
     return redirect(url_for("marks"))
 
 
-# --------------------------------------------------
+# ==================================================
 # STUDY NOTES
-# --------------------------------------------------
+# ==================================================
 
 @app.route("/notes")
 @faculty_required
 def notes():
+
     con = get_connection()
 
     saved_notes = con.execute("""
@@ -474,15 +507,13 @@ def notes():
 
     con.close()
 
-    return render_template(
-        "notes.html",
-        notes=saved_notes
-    )
+    return render_template("notes.html", notes=saved_notes)
 
 
 @app.route("/add-note", methods=["POST"])
 @faculty_required
 def add_note():
+
     title = request.form.get("title", "").strip()
     subject = request.form.get("subject", "").strip()
     content = request.form.get("content", "").strip()
@@ -509,11 +540,11 @@ def add_note():
 @app.route("/delete-note/<int:note_id>", methods=["POST"])
 @faculty_required
 def delete_note(note_id):
+
     con = get_connection()
 
     con.execute(
-        "DELETE FROM notes WHERE id = ?",
-        (note_id,)
+        "DELETE FROM notes WHERE id = ?", (note_id,)
     )
 
     con.commit()
@@ -524,13 +555,14 @@ def delete_note(note_id):
     return redirect(url_for("notes"))
 
 
-# --------------------------------------------------
+# ==================================================
 # CAMPUS NOTICES
-# --------------------------------------------------
+# ==================================================
 
 @app.route("/notices")
 @faculty_required
 def notices():
+
     con = get_connection()
 
     notice_list = con.execute("""
@@ -541,15 +573,13 @@ def notices():
 
     con.close()
 
-    return render_template(
-        "notices.html",
-        notices=notice_list
-    )
+    return render_template("notices.html", notices=notice_list)
 
 
 @app.route("/add-notice", methods=["POST"])
 @faculty_required
 def add_notice():
+
     title = request.form.get("title", "").strip()
     category = request.form.get("category", "").strip()
     description = request.form.get("description", "").strip()
@@ -565,12 +595,7 @@ def add_notice():
         INSERT INTO notices
         (title, category, description, event_date)
         VALUES (?, ?, ?, ?)
-    """, (
-        title,
-        category,
-        description,
-        event_date or None
-    ))
+    """, (title, category, description, event_date or None))
 
     con.commit()
     con.close()
@@ -583,11 +608,11 @@ def add_notice():
 @app.route("/delete-notice/<int:notice_id>", methods=["POST"])
 @faculty_required
 def delete_notice(notice_id):
+
     con = get_connection()
 
     con.execute(
-        "DELETE FROM notices WHERE id = ?",
-        (notice_id,)
+        "DELETE FROM notices WHERE id = ?", (notice_id,)
     )
 
     con.commit()
@@ -598,12 +623,14 @@ def delete_notice(notice_id):
     return redirect(url_for("notices"))
 
 
-# --------------------------------------------------
+# ==================================================
 # STUDENT PROFILE
-# --------------------------------------------------
+# ==================================================
 
 @app.route("/student-profile")
+@faculty_required
 def student_profile():
+
     con = get_connection()
 
     student = con.execute("""
@@ -620,7 +647,7 @@ def student_profile():
             SELECT *
             FROM marks
             WHERE register_number = ?
-              AND semester = ?
+            AND semester = ?
             ORDER BY subject
         """, (
             student["register_number"],
@@ -637,10 +664,7 @@ def student_profile():
         for m in marks_list
     )
 
-    percentage = (
-        obtained / possible * 100
-        if possible else 0
-    )
+    percentage = obtained / possible * 100 if possible else 0
 
     con.close()
 
@@ -653,33 +677,37 @@ def student_profile():
     )
 
 
-# --------------------------------------------------
+# ==================================================
 # OTHER CAMPUS PAGES
-# --------------------------------------------------
+# ==================================================
 
 @app.route("/assistant")
+@faculty_required
 def assistant():
     return render_template("assistant.html")
 
 
 @app.route("/attendance")
+@faculty_required
 def attendance():
     return render_template("attendance.html")
 
 
 @app.route("/study-planner")
+@faculty_required
 def study_planner():
     return render_template("study_planner.html")
 
 
 @app.route("/career-resources")
+@faculty_required
 def career_resources():
     return render_template("career_resources.html")
 
 
-# --------------------------------------------------
-# FACULTY LOGIN
-# --------------------------------------------------
+# ==================================================
+# SEPARATE FACULTY LOGIN
+# ==================================================
 
 @app.route("/faculty-login", methods=["GET", "POST"])
 def faculty_login():
@@ -689,35 +717,17 @@ def faculty_login():
 
     if request.method == "POST":
 
-        faculty_id = request.form.get(
-            "faculty_id", ""
-        ).strip()
-
+        faculty_id = request.form.get("faculty_id", "").strip()
         password = request.form.get("password", "")
 
         if not faculty_id or not password:
             flash("Enter Faculty ID and password.")
             return render_template("faculty_login.html")
 
-        con = get_connection()
+        faculty_record = authenticate_faculty(faculty_id, password)
 
-        faculty_record = con.execute("""
-            SELECT *
-            FROM faculty
-            WHERE faculty_id = ?
-              AND is_active = 1
-        """, (faculty_id,)).fetchone()
+        if faculty_record:
 
-        con.close()
-
-        if (
-            faculty_record
-            and faculty_record["password_hash"]
-            and check_password_hash(
-                faculty_record["password_hash"],
-                password
-            )
-        ):
             session.clear()
 
             session["faculty_id"] = faculty_record["faculty_id"]
@@ -732,13 +742,14 @@ def faculty_login():
     return render_template("faculty_login.html")
 
 
-# --------------------------------------------------
+# ==================================================
 # FACULTY DASHBOARD
-# --------------------------------------------------
+# ==================================================
 
 @app.route("/faculty")
 @faculty_required
 def faculty():
+
     con = get_connection()
 
     student_count = con.execute(
@@ -764,13 +775,14 @@ def faculty():
         student_count=student_count,
         marks_count=marks_count,
         notice_count=notice_count,
-        attendance_count=attendance_count
+        attendance_count=attendance_count,
+        faculty_name=session.get("faculty_name", "Faculty")
     )
 
 
-# --------------------------------------------------
-# FACULTY ATTENDANCE MANAGEMENT
-# --------------------------------------------------
+# ==================================================
+# FACULTY ATTENDANCE
+# ==================================================
 
 @app.route("/faculty/attendance", methods=["GET", "POST"])
 @faculty_required
@@ -780,21 +792,10 @@ def faculty_attendance():
 
     if request.method == "POST":
 
-        reg = request.form.get(
-            "register_number", ""
-        ).strip()
-
-        subject = request.form.get(
-            "subject", ""
-        ).strip()
-
-        date = request.form.get(
-            "attendance_date", ""
-        ).strip()
-
-        status = request.form.get(
-            "status", ""
-        ).strip()
+        reg = request.form.get("register_number", "").strip()
+        subject = request.form.get("subject", "").strip()
+        date = request.form.get("attendance_date", "").strip()
+        status = request.form.get("status", "").strip()
 
         if (
             not all([reg, subject, date])
@@ -805,8 +806,7 @@ def faculty_attendance():
             return redirect(url_for("faculty_attendance"))
 
         student = con.execute("""
-            SELECT id
-            FROM students
+            SELECT id FROM students
             WHERE register_number = ?
         """, (reg,)).fetchone()
 
@@ -819,17 +819,13 @@ def faculty_attendance():
             con.execute("""
                 INSERT INTO attendance
                 (
-                    register_number,
-                    subject,
-                    attendance_date,
-                    status
+                    register_number, subject,
+                    attendance_date, status
                 )
                 VALUES (?, ?, ?, ?)
 
                 ON CONFLICT(
-                    register_number,
-                    subject,
-                    attendance_date
+                    register_number, subject, attendance_date
                 )
                 DO UPDATE SET status = excluded.status
             """, (reg, subject, date, status))
@@ -870,9 +866,9 @@ def faculty_attendance():
     )
 
 
-# --------------------------------------------------
-# FACULTY PERFORMANCE DASHBOARD
-# --------------------------------------------------
+# ==================================================
+# FACULTY PERFORMANCE
+# ==================================================
 
 @app.route("/faculty/performance")
 @faculty_required
@@ -903,10 +899,8 @@ def faculty_performance():
         attendance_data = con.execute("""
             SELECT
                 SUM(
-                    CASE
-                        WHEN status = 'Present' THEN 1
-                        ELSE 0
-                    END
+                    CASE WHEN status = 'Present'
+                    THEN 1 ELSE 0 END
                 ) AS present,
                 COUNT(*) AS total
             FROM attendance
@@ -916,18 +910,12 @@ def faculty_performance():
         obtained = marks["obtained"] or 0
         maximum = marks["maximum"] or 0
 
-        marks_percent = (
-            obtained / maximum * 100
-            if maximum else 0
-        )
+        marks_percent = obtained / maximum * 100 if maximum else 0
 
         present = attendance_data["present"] or 0
         total = attendance_data["total"] or 0
 
-        attendance_percent = (
-            present / total * 100
-            if total else 0
-        )
+        attendance_percent = present / total * 100 if total else 0
 
         performance.append({
             "name": student["name"],
@@ -947,9 +935,9 @@ def faculty_performance():
     )
 
 
-# --------------------------------------------------
-# STUDENT LOGOUT
-# --------------------------------------------------
+# ==================================================
+# LOGOUT
+# ==================================================
 
 @app.route("/logout")
 def logout():
@@ -961,25 +949,24 @@ def logout():
     return redirect(url_for("home"))
 
 
-# --------------------------------------------------
-# FACULTY LOGOUT
-# --------------------------------------------------
-
 @app.route("/faculty-logout")
 @faculty_required
 def faculty_logout():
 
-    session.pop("faculty_id", None)
-    session.pop("faculty_name", None)
+    session.clear()
 
     flash("Faculty logged out successfully.")
 
     return redirect(url_for("home"))
 
 
-# --------------------------------------------------
+# ==================================================
 # RUN APPLICATION
-# --------------------------------------------------
+# ==================================================
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000)),
+        debug=False
+    )
