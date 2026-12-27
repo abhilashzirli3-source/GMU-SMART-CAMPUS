@@ -189,6 +189,7 @@
 </head>
 
 <body>
+
 <a href="{{ url_for('logout') }}"
    style="display:inline-block;margin:12px;padding:10px;
    background:#123b70;color:white;border-radius:8px;
@@ -197,6 +198,7 @@
 <div class="dashboard">
 
     <aside class="sidebar">
+
         <div class="brand">
             <img src="{{ url_for('static', filename='images/gmu-logo.png') }}" alt="GM University Logo">
             <h2>GMU Smart Campus</h2>
@@ -204,15 +206,13 @@
         </div>
 
         <p class="menu-title">MAIN MENU</p>
+
         <nav class="menu">
             <a href="/dashboard" class="active">🏠 Dashboard</a>
             <a href="/student-profile">👨‍🎓 Student Profile</a>
             <a href="/students">🗂️ Student Management</a>
             <a href="/marks">📝 Marks Management</a>
-
-            <!-- Faculty Portal now opens Faculty Login -->
-            <a href="{{ url_for('faculty_login') }}">👨‍🏫 Faculty Portal</a>
-
+            <a href="/faculty-login">👨‍🏫 Faculty Portal</a>
             <a href="/attendance">📊 Attendance</a>
             <a href="/notes">📒 Notes & Summarizer</a>
             <a href="/notices">📢 Exam & Holiday Notices</a>
@@ -222,9 +222,11 @@
         </nav>
 
         <p class="menu-title">ACCOUNT</p>
+
         <nav class="menu">
             <a href="/">↩ Back to Login</a>
         </nav>
+
     </aside>
 
     <main class="main">
@@ -246,6 +248,7 @@
         <h2 class="section-heading">Campus Overview</h2>
 
         <section class="stats">
+
             <div class="stat-card">
                 <p>Attendance</p>
                 <h2>85%</h2>
@@ -269,6 +272,7 @@
                 <h2>{{ notices|length }}</h2>
                 <small>Saved announcements</small>
             </div>
+
         </section>
 
         <h2 class="section-heading">Explore Smart Campus</h2>
@@ -323,8 +327,7 @@
                 <p>Get assistance with campus-related questions and information.</p>
             </a>
 
-            <!-- Faculty Portal feature card now opens Faculty Login -->
-            <a href="{{ url_for('faculty_login') }}" class="feature-card">
+            <a href="/faculty-login" class="feature-card">
                 <div class="feature-icon">👨‍🏫</div>
                 <h3>Faculty Portal</h3>
                 <p>Access the faculty information module.</p>
@@ -349,6 +352,7 @@
                         <strong>{{ notice.title }}</strong>
                         <span class="notice-category">{{ notice.category }}</span>
                         <p>{{ notice.description }}</p>
+
                         {% if notice.event_date %}
                             <small>📅 Event date: {{ notice.event_date }}</small>
                         {% endif %}
@@ -364,5 +368,6 @@
 
     </main>
 </div>
+
 </body>
 </html>
