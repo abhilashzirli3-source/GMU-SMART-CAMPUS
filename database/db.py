@@ -1,6 +1,8 @@
 
 import sqlite3
+import os
 from pathlib import Path
+from werkzeug.security import generate_password_hash
 
 DATABASE_PATH = Path(__file__).resolve().parent / "gmu_smart_campus.db"
 
@@ -68,7 +70,7 @@ def initialize_database():
         )
     """)
 
-    # FACULTY ACCOUNTS TABLE
+    # FACULTY TABLE
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS faculty (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -80,57 +82,31 @@ def initialize_database():
         )
     """)
 
+    # CREATE / UPDATE FACULTY ACCOUNT FROM ENVIRONMENT
+    faculty_id = os.environ.get("FACULTY_ID")
+    faculty_name = os.environ.get("FACULTY_NAME")
+    faculty_password = os.environ.get("FACULTY_PASSWORD")
+
+    if faculty_id and faculty_name and faculty_password:
+        password_hash = generate_password_hash(faculty_password)
+
+        cursor.execute("""
+            INSERT INTO faculty
+                (faculty_id, name, password_hash, is_active)
+            VALUES (?, ?, ?, 1)
+            ON CONFLICT(faculty_id)
+            DO UPDATE SET
+                name = excluded.name,
+                password_hash = excluded.password_hash,
+                is_active = 1
+        """, (faculty_id, faculty_name, password_hash))
+
+        print("Faculty account initialized successfully.")
+
     connection.commit()
     connection.close()
 
 
 if __name__ == "__main__":
     initialize_database()
-
-    connection = get_connection()
-    cursor = connection.cursor()
-
-    cursor.execute("""
-        SELECT name FROM sqlite_master
-        WHERE type='table'
-    """)
-
-    print("Database tables:")
-    for table in cursor.fetchall():
-        print("-", table["name"])
-
-    # SAMPLE STUDENT
-    cursor.execute("""
-        INSERT INTO students
-        (register_number, name, department, semester)
-        VALUES (?, ?, ?, ?)
-        ON CONFLICT(register_number) DO NOTHING
-    """, ("DEMO-2026-001", "Sample Student", "CSBS", 1))
-
-    # SAMPLE MARKS
-    sample_marks = [
-        ("DEMO-2026-001", 1, "Engineering Mathematics", 18, 65, 100),
-        ("DEMO-2026-001", 1, "Programming in C", 20, 70, 100),
-        ("DEMO-2026-001", 1, "Digital Logic", 19, 68, 100)
-    ]
-
-    for mark in sample_marks:
-        cursor.execute("""
-            SELECT id FROM marks
-            WHERE register_number = ?
-            AND semester = ?
-            AND subject = ?
-        """, (mark[0], mark[1], mark[2]))
-
-        if cursor.fetchone() is None:
-            cursor.execute("""
-                INSERT INTO marks
-                (register_number, semester, subject,
-                 internal_marks, external_marks, maximum_marks)
-                VALUES (?, ?, ?, ?, ?, ?)
-            """, mark)
-
-    connection.commit()
-    connection.close()
-
     print("Database initialized successfully.")
