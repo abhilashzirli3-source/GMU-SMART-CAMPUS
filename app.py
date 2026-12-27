@@ -58,9 +58,10 @@ initialize_faculty_tables()
 def faculty_required(function):
     @wraps(function)
     def wrapper(*args, **kwargs):
+
         if "faculty_id" not in session:
-            flash("Please log in first.")
-            return redirect(url_for("home"))
+            flash("Please enter your Faculty ID and password.")
+            return redirect(url_for("faculty_login"))
 
         return function(*args, **kwargs)
 
@@ -68,6 +69,7 @@ def faculty_required(function):
 
 
 def authenticate_faculty(username, password):
+
     con = get_connection()
 
     try:
@@ -104,9 +106,6 @@ def authenticate_faculty(username, password):
 
 @app.route("/")
 def home():
-    if "faculty_id" in session:
-        return redirect(url_for("faculty"))
-
     return render_template("login.html")
 
 
@@ -128,6 +127,7 @@ def login():
     faculty_record = authenticate_faculty(username, password)
 
     if faculty_record:
+
         session.clear()
 
         session["faculty_id"] = faculty_record["faculty_id"]
@@ -135,7 +135,7 @@ def login():
 
         flash("Login successful!")
 
-        return redirect(url_for("faculty"))
+        return redirect(url_for("dashboard"))
 
     return render_template(
         "login.html",
@@ -201,10 +201,7 @@ def students():
 
     con.close()
 
-    return render_template(
-        "students.html",
-        students=student_list
-    )
+    return render_template("students.html", students=student_list)
 
 
 @app.route("/add-student", methods=["POST"])
@@ -706,12 +703,13 @@ def career_resources():
 
 
 # ==================================================
-# SEPARATE FACULTY LOGIN
+# FACULTY LOGIN
 # ==================================================
 
 @app.route("/faculty-login", methods=["GET", "POST"])
 def faculty_login():
 
+    # If already logged in, open faculty dashboard.
     if "faculty_id" in session:
         return redirect(url_for("faculty"))
 
