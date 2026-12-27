@@ -2,87 +2,265 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GMU Smart Campus | Login</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GMU Smart Campus | Sign In</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 25px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, sans-serif;
+    background: #f7f5f2;
+}
+
+.container {
+    width: 100%;
+    max-width: 985px;
+    min-height: 560px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: white;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.10);
+}
+
+.left {
+    background: linear-gradient(145deg, #581b1d, #321013);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px;
+}
+
+.logo {
+    width: 130px;
+    height: 130px;
+    object-fit: contain;
+    background: white;
+    border-radius: 50%;
+    padding: 7px;
+    margin-bottom: 25px;
+}
+
+.left h1 {
+    font-size: 29px;
+    margin: 10px 0;
+}
+
+.left h4 {
+    color: #dfaf4a;
+    margin: 5px 0 28px;
+}
+
+.line {
+    width: 60px;
+    height: 3px;
+    background: #dfaf4a;
+    margin-bottom: 25px;
+}
+
+.left p {
+    max-width: 300px;
+    line-height: 1.8;
+    font-size: 14px;
+}
+
+.right {
+    padding: 65px 52px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.tag {
+    color: #581b1d;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.right h2 {
+    font-size: 32px;
+    color: #321013;
+    margin: 15px 0 8px;
+}
+
+.subtitle {
+    color: #888;
+    font-size: 13px;
+    margin-bottom: 28px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    margin: 18px 0 9px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #581b1d;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 23px;
+    background: #581b1d;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #321013;
+}
+
+.message {
+    background: #fff0f0;
+    color: #b00020;
+    padding: 11px;
+    border-radius: 7px;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.footer {
+    text-align: center;
+    color: #999;
+    font-size: 12px;
+    margin-top: 32px;
+}
+
+@media(max-width: 700px) {
+    .container {
+        grid-template-columns: 1fr;
+    }
+
+    .left {
+        padding: 30px 20px;
+    }
+
+    .logo {
+        width: 90px;
+        height: 90px;
+    }
+
+    .left h1 {
+        font-size: 23px;
+    }
+
+    .right {
+        padding: 35px 25px;
+    }
+}
+</style>
 </head>
 
 <body>
 
-    <main class="login-container">
+<div class="container">
 
-        <section class="login-brand">
-            <img src="{{ url_for('static', filename='images/gmu-logo.png') }}"
-                 alt="GM University Logo"
-                 class="university-logo">
+    <div class="left">
 
-            <h1>GMU Smart Campus</h1>
+        <img
+            src="{{ url_for('static', filename='gmu-logo.png') }}"
+            class="logo"
+            alt="GM University Logo"
+        >
 
-            <p class="brand-subtitle">
-                AI Powered Campus Management System
-            </p>
+        <h1>GMU Smart Campus</h1>
 
-            <div class="brand-divider"></div>
+        <h4>AI Powered Campus Management System</h4>
 
-            <p class="brand-description">
-                Connecting students, faculty and campus services
-                through intelligent technology.
-            </p>
-        </section>
+        <div class="line"></div>
 
-        <section class="login-form-section">
+        <p>
+            Connecting students, faculty and campus
+            services through intelligent technology.
+        </p>
 
-            <div class="login-heading">
-                <span class="welcome-label">WELCOME TO GMU</span>
-                <h2>Sign In</h2>
-                <p>Access your smart campus dashboard.</p>
-            </div>
+    </div>
 
-            {% if error %}
-            <p style="color:#b42318;">{{ error }}</p>
-            {% endif %}
-            {% with messages = get_flashed_messages() %}
-            {% for message in messages %}
-            <p>{{ message }}</p>
+    <div class="right">
+
+        <span class="tag">WELCOME TO GMU</span>
+
+        <h2>Sign In</h2>
+
+        <p class="subtitle">
+            Access your smart campus dashboard.
+        </p>
+
+        {% if error %}
+            <div class="message">{{ error }}</div>
+        {% endif %}
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message">{{ message }}</div>
             {% endfor %}
-            {% endwith %}
-            <form action="/login" method="POST">
+        {% endwith %}
 
-                <div class="form-group">
-                    <label for="username">Faculty ID</label>
-                    <input
-                        type="text"
-                        id="username"
-                        name="username"
-                        placeholder="Enter your Faculty ID"
-                        required>
-                </div>
+        <form method="POST" action="{{ url_for('login') }}">
 
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        placeholder="Enter your password"
-                        required>
-                </div>
+            <label for="username">Username</label>
 
-                <button type="submit" class="login-button">
-                    Sign In
-                </button>
+            <input
+                type="text"
+                id="username"
+                name="username"
+                placeholder="Enter your username"
+                autocomplete="username"
+                required
+            >
 
-            </form>
+            <label for="password">Password</label>
 
-            <p class="login-footer">
-                GM University, Davangere
-            </p>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+            >
 
-        </section>
+            <button type="submit">Sign In</button>
 
-    </main>
+        </form>
+
+        <div class="footer">
+            GM University, Davangere
+        </div>
+
+    </div>
+
+</div>
 
 </body>
 </html>
- 

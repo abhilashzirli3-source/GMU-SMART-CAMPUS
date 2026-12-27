@@ -1,51 +1,137 @@
-```html
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <title>GMU Faculty Login</title>
+
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: Arial, sans-serif;
-            background: #321013;
+            background: linear-gradient(135deg, #321013, #581B1D);
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
             margin: 0;
+            padding: 20px;
         }
 
         .login {
-            background: white;
-            padding: 35px;
-            border-radius: 12px;
-            width: 320px;
+            background: #ffffff;
+            padding: 38px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 390px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
         }
 
-        input, button {
+        .logo {
+            text-align: center;
+            font-size: 42px;
+            margin-bottom: 12px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #581B1D;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            color: #321013;
+            margin-top: 16px;
+        }
+
+        input {
             width: 100%;
-            padding: 12px;
-            margin: 10px 0;
-            box-sizing: border-box;
+            padding: 13px;
+            margin-top: 8px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input:focus {
+            border-color: #581B1D;
+            box-shadow: 0 0 0 2px rgba(88, 27, 29, 0.1);
         }
 
         button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 24px;
             background: #581B1D;
             color: white;
-            border: 0;
+            border: none;
             cursor: pointer;
-            border-radius: 5px;
+            border-radius: 7px;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #321013;
         }
 
         .error {
+            background: #fff0f0;
             color: #b00020;
-            font-size: 14px;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 22px;
+            color: #581B1D;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .back:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            text-align: center;
+            color: #999;
+            font-size: 11px;
+            margin-top: 25px;
         }
     </style>
 </head>
 
 <body>
+
     <div class="login">
+
+        <div class="logo">🎓</div>
+
         <h2>GMU Faculty Portal</h2>
+
+        <p class="subtitle">
+            Sign in to access faculty management services
+        </p>
 
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% for category, message in messages %}
@@ -54,25 +140,46 @@
         {% endwith %}
 
         <form method="POST" action="{{ url_for('faculty_login') }}">
+
+            <label for="faculty_id">Faculty ID</label>
+
             <input
+                id="faculty_id"
                 type="text"
                 name="faculty_id"
-                placeholder="Faculty ID"
+                placeholder="Enter your Faculty ID"
+                autocomplete="username"
                 required
             >
+
+            <label for="password">Password</label>
 
             <input
-                name="password"
+                id="password"
                 type="password"
-                placeholder="Password"
+                name="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
                 required
             >
 
-            <button type="submit">Login</button>
+            <button type="submit">
+                Login to Faculty Portal
+            </button>
+
         </form>
 
-        <a href="/">Back to Student Login</a>
+        <a class="back" href="{{ url_for('home') }}">
+            ← Back to Student Portal
+        </a>
+
+        <div class="footer">
+            GM University, Davangere
+            <br>
+            GMU Smart Campus · 2026–27
+        </div>
+
     </div>
+
 </body>
 </html>
-```
