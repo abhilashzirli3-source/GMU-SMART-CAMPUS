@@ -190,9 +190,10 @@
 
 <body>
 <a href="{{ url_for('logout') }}"
-            style="display:inline-block;margin:12px;padding:10px;
-            background:#123b70;color:white;border-radius:8px;
-            text-decoration:none;">Logout</a>
+   style="display:inline-block;margin:12px;padding:10px;
+   background:#123b70;color:white;border-radius:8px;
+   text-decoration:none;">Logout</a>
+
 <div class="dashboard">
 
     <aside class="sidebar">
@@ -208,7 +209,10 @@
             <a href="/student-profile">👨‍🎓 Student Profile</a>
             <a href="/students">🗂️ Student Management</a>
             <a href="/marks">📝 Marks Management</a>
-            <a href="/faculty">👨‍🏫 Faculty Portal</a>
+
+            <!-- Faculty Portal now opens Faculty Login -->
+            <a href="{{ url_for('faculty_login') }}">👨‍🏫 Faculty Portal</a>
+
             <a href="/attendance">📊 Attendance</a>
             <a href="/notes">📒 Notes & Summarizer</a>
             <a href="/notices">📢 Exam & Holiday Notices</a>
@@ -319,7 +323,8 @@
                 <p>Get assistance with campus-related questions and information.</p>
             </a>
 
-            <a href="/faculty" class="feature-card">
+            <!-- Faculty Portal feature card now opens Faculty Login -->
+            <a href="{{ url_for('faculty_login') }}" class="feature-card">
                 <div class="feature-icon">👨‍🏫</div>
                 <h3>Faculty Portal</h3>
                 <p>Access the faculty information module.</p>
